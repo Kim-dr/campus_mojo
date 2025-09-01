@@ -349,7 +349,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const collection = intaSend.collection();
-      const response = await collection.checkout(paymentData);
+      const response = await collection.pay(paymentData);
       
       // Store payment reference for verification
       await storage.createPaymentRecord({
@@ -392,11 +392,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const collection = intaSend.collection();
-      const response = await collection.create({
-        ...paymentData,
-        method: 'MPESA_STK_PUSH',
-        name: 'Campus Mojo User',
-        api_ref: paymentData.reference
+      const response = await collection.stkPush({
+        phone_number: formattedPhone,
+        amount: 250,
+        api_ref: paymentData.reference,
+        narrative: "Campus Mojo Premium Access"
       });
       
       // Store payment reference

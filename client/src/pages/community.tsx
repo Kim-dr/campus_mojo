@@ -6,9 +6,10 @@ import { BottomNav } from "@/components/layout/bottom-nav";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, Plus, Crown, MessageCircle, UserPlus } from "lucide-react";
+import { Users, Plus, Crown, MessageCircle, UserPlus, Smartphone } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { MPesaPaymentDialog } from "@/components/payment/mpesa-payment";
 
 export default function Community() {
   const { user, loading } = useAuth();
@@ -84,9 +85,18 @@ export default function Community() {
             <p className="text-muted-foreground mb-6">
               Connect with fellow students from {user.university} in private study groups and wellness circles. Share experiences, support each other, and build lasting friendships.
             </p>
-            <Button className="bg-secondary text-secondary-foreground hover:bg-secondary/90" data-testid="button-upgrade-premium">
-              Upgrade to Premium - KES 250
-            </Button>
+            <MPesaPaymentDialog 
+              onSuccess={() => {
+                // Refresh user data to show premium status
+                queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id] });
+                window.location.reload();
+              }}
+            >
+              <Button className="bg-secondary text-secondary-foreground hover:bg-secondary/90" data-testid="button-upgrade-premium">
+                <Smartphone size={16} className="mr-2" />
+                Pay KES 250 with MPesa
+              </Button>
+            </MPesaPaymentDialog>
           </Card>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
