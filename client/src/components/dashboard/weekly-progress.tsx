@@ -7,15 +7,19 @@ import type { HabitTracking } from "@shared/schema";
 export function WeeklyProgress() {
   const { user } = useAuth();
 
-  const { data: habitStats = [] } = useQuery<HabitTracking[]>({
+  const { data: habitStats } = useQuery<HabitTracking[]>({
     queryKey: ["/api/habits", user?.id, "stats"],
     enabled: !!user?.id,
+    select: (data) => data || [],
   });
 
+  // Use habitStats directly since it's guaranteed to be an array
+  const safeHabitStats = habitStats || [];
+
   // Calculate progress metrics
-  const sleepGoalDays = habitStats.filter((stat) => (stat.sleepHours || 0) >= 7).length;
-  const exerciseStreak = calculateStreak(habitStats, 'exerciseMinutes', 20);
-  const moodCheckIns = habitStats.length;
+  const sleepGoalDays = safeHabitStats.filter((stat) => (stat.sleepHours || 0) >= 7).length;
+  const exerciseStreak = calculateStreak(safeHabitStats, 'exerciseMinutes', 20);
+  const moodCheckIns = safeHabitStats.length;
 
   return (
     <Card className="p-6">
@@ -72,7 +76,8 @@ function calculateStreak(stats: HabitTracking[], field: keyof HabitTracking, thr
   
   let streak = 0;
   for (let i = stats.length - 1; i >= 0; i--) {
-    if (stats[i][field] >= threshold) {
+    const value = stats[i][field];
+    if (typeof value === 'number' && value >= threshold) {
       streak++;
     } else {
       break;
