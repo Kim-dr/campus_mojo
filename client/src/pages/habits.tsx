@@ -20,10 +20,14 @@ export default function Habits() {
     }
   }, [user, loading, setLocation]);
 
-  const { data: habitStats = [] } = useQuery<HabitTracking[]>({
+  const { data: habitStats } = useQuery<HabitTracking[]>({
     queryKey: ["/api/habits", user?.id, "stats"],
     enabled: !!user?.id,
+    select: (data) => data || [],
   });
+
+  // Ensure habitStats is always an array
+  const safeHabitStats = habitStats || [];
 
   if (loading || !user) {
     return (
@@ -42,28 +46,28 @@ export default function Habits() {
       icon: <Bed className="text-primary" size={20} />,
       goal: 8,
       unit: "hours",
-      current: habitStats[habitStats.length - 1]?.sleepHours || 0,
+      current: safeHabitStats[safeHabitStats.length - 1]?.sleepHours || 0,
     },
     {
       name: "Exercise",
       icon: <Activity className="text-secondary" size={20} />,
       goal: 30,
       unit: "minutes",
-      current: habitStats[habitStats.length - 1]?.exerciseMinutes || 0,
+      current: safeHabitStats[safeHabitStats.length - 1]?.exerciseMinutes || 0,
     },
     {
       name: "Water",
       icon: <Droplets className="text-primary" size={20} />,
       goal: 8,
       unit: "glasses",
-      current: habitStats[habitStats.length - 1]?.waterGlasses || 0,
+      current: safeHabitStats[safeHabitStats.length - 1]?.waterGlasses || 0,
     },
     {
       name: "Meditation",
       icon: <Brain className="text-accent" size={20} />,
       goal: 20,
       unit: "minutes",
-      current: habitStats[habitStats.length - 1]?.meditationMinutes || 0,
+      current: safeHabitStats[safeHabitStats.length - 1]?.meditationMinutes || 0,
     },
   ];
 
