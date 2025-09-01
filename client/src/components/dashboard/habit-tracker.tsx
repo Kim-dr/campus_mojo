@@ -1,0 +1,122 @@
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Bed, Activity, Droplets, Brain } from "lucide-react";
+import { useAuth } from "@/context/auth-context";
+import { useQuery } from "@tanstack/react-query";
+import type { HabitTracking } from "@shared/schema";
+
+interface HabitItemProps {
+  icon: React.ReactNode;
+  label: string;
+  current: number;
+  goal: number;
+  unit: string;
+  color: string;
+}
+
+function HabitItem({ icon, label, current, goal, unit, color }: HabitItemProps) {
+  const progress = Math.min((current / goal) * 100, 100);
+  const circumference = 2 * Math.PI * 20;
+  const strokeDashoffset = circumference - (progress / 100) * circumference;
+
+  return (
+    <div className="text-center p-4 rounded-lg bg-muted">
+      <div className="w-12 h-12 mx-auto mb-2 relative">
+        <svg className="w-12 h-12 transform -rotate-90">
+          <circle 
+            cx="24" 
+            cy="24" 
+            r="20" 
+            stroke="hsl(214 32% 91%)" 
+            strokeWidth="4" 
+            fill="none"
+          />
+          <circle 
+            cx="24" 
+            cy="24" 
+            r="20" 
+            stroke={color} 
+            strokeWidth="4" 
+            fill="none"
+            strokeDasharray={circumference}
+            strokeDashoffset={strokeDashoffset}
+            className="transition-all duration-500 ease-in-out"
+          />
+        </svg>
+        <div className="absolute inset-0 flex items-center justify-center">
+          {icon}
+        </div>
+      </div>
+      <p className="text-xs font-medium text-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground">
+        {current}{unit} / {goal}{unit}
+      </p>
+    </div>
+  );
+}
+
+export function HabitTracker() {
+  const { user } = useAuth();
+  const today = new Date().toISOString().split('T')[0];
+
+  const { data: todayHabits } = useQuery({
+    queryKey: ["/api/habits", user?.id, today],
+    enabled: !!user?.id,
+  });
+
+  const habits = [
+    {
+      icon: <Bed className="text-primary" size={16} />,
+      label: "Sleep",
+      current: todayHabits?.sleepHours || 0,
+      goal: 8,
+      unit: "h",
+      color: "hsl(160 84% 39%)",
+    },
+    {
+      icon: <Activity className="text-secondary" size={16} />,
+      label: "Exercise",
+      current: todayHabits?.exerciseMinutes || 0,
+      goal: 30,
+      unit: "min",
+      color: "hsl(22 90% 52%)",
+    },
+    {
+      icon: <Droplets className="text-primary" size={16} />,
+      label: "Water",
+      current: todayHabits?.waterGlasses || 0,
+      goal: 8,
+      unit: "",
+      color: "hsl(160 84% 39%)",
+    },
+    {
+      icon: <Brain className="text-accent" size={16} />,
+      label: "Meditation",
+      current: todayHabits?.meditationMinutes || 0,
+      goal: 20,
+      unit: "min",
+      color: "hsl(217 91% 60%)",
+    },
+  ];
+
+  return (
+    <Card className="p-6">
+      <h3 className="text-lg font-semibold text-foreground mb-4" data-testid="text-habits-title">
+        Today's Habits
+      </h3>
+      
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        {habits.map((habit, index) => (
+          <HabitItem key={habit.label} {...habit} />
+        ))}
+      </div>
+      
+      <Button 
+        className="w-full mt-4" 
+        data-testid="button-update-habits"
+      >
+        Update Progress
+      </Button>
+    </Card>
+  );
+}
