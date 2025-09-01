@@ -105,45 +105,81 @@ export class MemStorage implements IStorage {
   }
 
   private async initializeDemoData() {
-    const demoUser = await this.createUser({
-      email: "amina@example.com",
-      username: "amina_mwangi",
-      fullName: "Amina Mwangi",
-      university: "University of Nairobi",
-      isPremium: true,
-    });
+    // Create multiple demo users for testing
+    const demoUsers = [
+      {
+        email: "amina@example.com",
+        username: "amina_mwangi",
+        fullName: "Amina Mwangi",
+        university: "University of Nairobi",
+        isPremium: true,
+      },
+      {
+        email: "john@example.com", 
+        username: "john_doe",
+        fullName: "John Doe",
+        university: "Kenyatta University",
+        isPremium: false,
+      },
+      {
+        email: "test@example.com",
+        username: "test_user",
+        fullName: "Test User", 
+        university: "University of Nairobi",
+        isPremium: false,
+      }
+    ];
 
-    await this.createProfile({
-      userId: demoUser.id,
-      bio: "Computer Science student passionate about technology and wellness",
-      preferences: { theme: "light", notifications: true },
-    });
+    for (const userData of demoUsers) {
+      const user = await this.createUser(userData);
+      
+      await this.createProfile({
+        userId: user.id,
+        bio: "Student passionate about technology and wellness",
+        preferences: { theme: "light", notifications: true },
+      });
 
-    // Add some demo data
-    const today = new Date().toISOString().split('T')[0];
-    await this.createHabitTracking({
-      userId: demoUser.id,
-      date: today,
-      sleepHours: 6,
-      exerciseMinutes: 20,
-      waterGlasses: 8,
-      meditationMinutes: 5,
-    });
+      // Add some demo data
+      const today = new Date().toISOString().split('T')[0];
+      await this.createHabitTracking({
+        userId: user.id,
+        date: today,
+        sleepHours: Math.floor(Math.random() * 3) + 6, // 6-8 hours
+        exerciseMinutes: Math.floor(Math.random() * 30) + 15, // 15-45 minutes
+        waterGlasses: Math.floor(Math.random() * 4) + 6, // 6-10 glasses
+        meditationMinutes: Math.floor(Math.random() * 20) + 5, // 5-25 minutes
+      });
 
-    await this.createMoodEntry({
-      userId: demoUser.id,
-      rating: 4,
-      notes: "Feeling good today, ready for my economics exam!",
-    });
+      await this.createMoodEntry({
+        userId: user.id,
+        rating: Math.floor(Math.random() * 3) + 3, // 3-5 rating
+        notes: "Feeling good and ready for the day!",
+      });
 
-    const group = await this.createCommunityGroup({
-      name: "UoN Wellness Circle",
-      description: "A supportive community for University of Nairobi students",
-      university: "University of Nairobi",
-      createdBy: demoUser.id,
-    });
+      // Add some financial data
+      if (Math.random() > 0.5) {
+        await this.createExpense({
+          userId: user.id,
+          amount: Math.floor(Math.random() * 50000) + 10000, // 100-600 KES in cents
+          category: ["Food & Dining", "Transport", "Academic Materials"][Math.floor(Math.random() * 3)],
+          description: "Daily expense"
+        });
+      }
+    }
 
-    await this.joinGroup(group.id, demoUser.id);
+    // Create community group
+    const firstUser = demoUsers[0];
+    const firstUserRecord = await this.getUserByEmail(firstUser.email);
+    if (firstUserRecord) {
+      const group = await this.createCommunityGroup({
+        name: "Campus Wellness Circle",
+        description: "A supportive community for university students",
+        university: "University of Nairobi",
+        createdBy: firstUserRecord.id,
+      });
+
+      await this.joinGroup(group.id, firstUserRecord.id);
+    }
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -189,7 +225,8 @@ export class MemStorage implements IStorage {
       id,
       bio: insertProfile.bio || null,
       phone: insertProfile.phone || null,
-      avatar: insertProfile.avatar || null
+      avatar: insertProfile.avatar || null,
+      preferences: insertProfile.preferences || {}
     };
     this.profiles.set(id, profile);
     return profile;
