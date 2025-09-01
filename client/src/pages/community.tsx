@@ -34,10 +34,13 @@ export default function Community() {
 
   const joinGroupMutation = useMutation({
     mutationFn: async (groupId: string) => {
-      return apiRequest(`/api/groups/${groupId}/join`, {
+      const response = await fetch(`/api/groups/${groupId}/join`, {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: user?.id })
       });
+      if (!response.ok) throw new Error('Failed to join group');
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/groups/user", user?.id] });

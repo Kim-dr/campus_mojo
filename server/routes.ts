@@ -349,7 +349,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const collection = intaSend.collection();
-      const response = await collection.pay(paymentData);
+      const response = await collection.charge(paymentData);
       
       // Store payment reference for verification
       await storage.createPaymentRecord({
@@ -392,7 +392,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const collection = intaSend.collection();
-      const response = await collection.stkPush({
+      const response = await collection.mpesaStkPush({
         phone_number: formattedPhone,
         amount: 250,
         api_ref: paymentData.reference,
