@@ -69,7 +69,7 @@ export default function Profile() {
     }
   }, [user, loading, setLocation]);
 
-  const { data: profile } = useQuery({
+  const { data: profile } = useQuery<{bio: string | null; phone: string | null} | null>({
     queryKey: ["/api/users", user?.id, "profile"],
     enabled: !!user?.id,
   });

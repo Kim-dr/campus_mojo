@@ -18,7 +18,7 @@ export function MoodCheck() {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const { data: moodStats } = useQuery({
+  const { data: moodStats } = useQuery<{average: number; count: number} | null>({
     queryKey: ["/api/mood", user?.id, "stats"],
     enabled: !!user?.id,
   });

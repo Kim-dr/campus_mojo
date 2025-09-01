@@ -8,17 +8,17 @@ export function FinancialTracker() {
   const { user } = useAuth();
   const currentMonth = new Date().toISOString().slice(0, 7);
 
-  const { data: budget } = useQuery({
+  const { data: budget } = useQuery<{monthlyLimit: number} | null>({
     queryKey: ["/api/budget", user?.id, currentMonth],
     enabled: !!user?.id,
   });
 
-  const { data: expenses = [] } = useQuery({
+  const { data: expenses = [] } = useQuery<{category: string; total: number}[]>({
     queryKey: ["/api/expenses", user?.id, "categories", currentMonth],
     enabled: !!user?.id,
   });
 
-  const totalSpent = expenses.reduce((sum: number, exp: any) => sum + exp.total, 0);
+  const totalSpent = expenses.reduce((sum: number, exp) => sum + exp.total, 0);
   const monthlyBudget = budget?.monthlyLimit || 1500000; // Default 15,000 KES in cents
 
   const formatCurrency = (amount: number) => {

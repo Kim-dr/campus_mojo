@@ -175,7 +175,13 @@ export class MemStorage implements IStorage {
 
   async createProfile(insertProfile: InsertProfile): Promise<Profile> {
     const id = randomUUID();
-    const profile: Profile = { ...insertProfile, id };
+    const profile: Profile = { 
+      ...insertProfile, 
+      id,
+      bio: insertProfile.bio || null,
+      phone: insertProfile.phone || null,
+      avatar: insertProfile.avatar || null
+    };
     this.profiles.set(id, profile);
     return profile;
   }
@@ -201,6 +207,7 @@ export class MemStorage implements IStorage {
       ...insertEntry, 
       id, 
       timestamp: new Date(),
+      notes: insertEntry.notes || null
     };
     this.moodEntries.set(id, entry);
     return entry;
@@ -221,7 +228,14 @@ export class MemStorage implements IStorage {
 
   async createHabitTracking(insertTracking: InsertHabitTracking): Promise<HabitTracking> {
     const id = randomUUID();
-    const tracking: HabitTracking = { ...insertTracking, id };
+    const tracking: HabitTracking = { 
+      ...insertTracking, 
+      id,
+      sleepHours: insertTracking.sleepHours || null,
+      exerciseMinutes: insertTracking.exerciseMinutes || null,
+      waterGlasses: insertTracking.waterGlasses || null,
+      meditationMinutes: insertTracking.meditationMinutes || null
+    };
     this.habitTracking.set(id, tracking);
     return tracking;
   }
@@ -262,6 +276,7 @@ export class MemStorage implements IStorage {
       ...insertExpense, 
       id, 
       date: new Date(),
+      description: insertExpense.description || null
     };
     this.expenses.set(id, expense);
     return expense;
@@ -329,6 +344,8 @@ export class MemStorage implements IStorage {
       ...insertGroup, 
       id, 
       createdAt: new Date(),
+      description: insertGroup.description || null,
+      isPrivate: insertGroup.isPrivate || null
     };
     this.communityGroups.set(id, group);
     return group;
@@ -383,6 +400,7 @@ export class MemStorage implements IStorage {
       ...insertConversation, 
       id, 
       timestamp: new Date(),
+      sentiment: insertConversation.sentiment || null
     };
     this.aiConversations.set(id, conversation);
     return conversation;

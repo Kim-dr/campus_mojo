@@ -2,17 +2,18 @@ import { Card } from "@/components/ui/card";
 import { Trophy, Flame, Star } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { useQuery } from "@tanstack/react-query";
+import type { HabitTracking } from "@shared/schema";
 
 export function WeeklyProgress() {
   const { user } = useAuth();
 
-  const { data: habitStats = [] } = useQuery({
+  const { data: habitStats = [] } = useQuery<HabitTracking[]>({
     queryKey: ["/api/habits", user?.id, "stats"],
     enabled: !!user?.id,
   });
 
   // Calculate progress metrics
-  const sleepGoalDays = habitStats.filter((stat: any) => stat.sleepHours >= 7).length;
+  const sleepGoalDays = habitStats.filter((stat) => (stat.sleepHours || 0) >= 7).length;
   const exerciseStreak = calculateStreak(habitStats, 'exerciseMinutes', 20);
   const moodCheckIns = habitStats.length;
 
@@ -66,7 +67,7 @@ export function WeeklyProgress() {
   );
 }
 
-function calculateStreak(stats: any[], field: string, threshold: number): number {
+function calculateStreak(stats: HabitTracking[], field: keyof HabitTracking, threshold: number): number {
   if (!stats.length) return 0;
   
   let streak = 0;

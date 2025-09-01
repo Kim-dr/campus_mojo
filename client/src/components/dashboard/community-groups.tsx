@@ -9,7 +9,7 @@ import { Link } from "wouter";
 export function CommunityGroups() {
   const { user } = useAuth();
 
-  const { data: userGroups = [] } = useQuery({
+  const { data: userGroups = [] } = useQuery<Array<{id: string; name: string; memberCount: number}>>({
     queryKey: ["/api/groups/user", user?.id],
     enabled: !!user?.id,
   });
@@ -32,7 +32,7 @@ export function CommunityGroups() {
             <p className="text-sm text-muted-foreground">No groups joined yet</p>
           </div>
         ) : (
-          userGroups.map((group: any, index: number) => (
+          userGroups.map((group, index: number) => (
             <Link key={group.id} href={`/community/${group.id}`}>
               <div 
                 className="flex items-center space-x-3 p-3 rounded-lg bg-muted hover:bg-muted/80 cursor-pointer transition-colors"

@@ -14,7 +14,7 @@ export function MoodChat() {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const { data: conversations = [], isLoading } = useQuery({
+  const { data: conversations = [], isLoading } = useQuery<AiConversation[]>({
     queryKey: ["/api/ai", user?.id, "conversations"],
     enabled: !!user?.id,
   });
@@ -74,7 +74,7 @@ export function MoodChat() {
             </div>
           </div>
         ) : (
-          conversations.map((conversation: AiConversation, index: number) => (
+          conversations.map((conversation, index: number) => (
             <div key={conversation.id} className="space-y-2">
               <div className="flex justify-end">
                 <div className="bg-primary text-primary-foreground px-4 py-2 rounded-[18px_18px_4px_18px] max-w-xs" data-testid={`message-user-${index}`}>

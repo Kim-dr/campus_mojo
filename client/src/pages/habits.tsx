@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useQuery } from "@tanstack/react-query";
 import { Bed, Activity, Droplets, Brain, Calendar } from "lucide-react";
+import type { HabitTracking } from "@shared/schema";
 
 export default function Habits() {
   const { user, loading } = useAuth();
@@ -19,7 +20,7 @@ export default function Habits() {
     }
   }, [user, loading, setLocation]);
 
-  const { data: habitStats = [] } = useQuery({
+  const { data: habitStats = [] } = useQuery<HabitTracking[]>({
     queryKey: ["/api/habits", user?.id, "stats"],
     enabled: !!user?.id,
   });

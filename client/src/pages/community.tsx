@@ -19,12 +19,12 @@ export default function Community() {
     }
   }, [user, loading, setLocation]);
 
-  const { data: userGroups = [] } = useQuery({
+  const { data: userGroups = [] } = useQuery<Array<{id: string; name: string; memberCount: number}>>({
     queryKey: ["/api/groups/user", user?.id],
     enabled: !!user?.id,
   });
 
-  const { data: availableGroups = [] } = useQuery({
+  const { data: availableGroups = [] } = useQuery<Array<{id: string; name: string; description: string}>>({
     queryKey: ["/api/groups", user?.university],
     enabled: !!user?.university,
   });
@@ -92,7 +92,7 @@ export default function Community() {
                     <p className="text-muted-foreground">No groups joined yet</p>
                   </div>
                 ) : (
-                  userGroups.map((group: any, index: number) => (
+                  userGroups.map((group, index: number) => (
                     <div 
                       key={group.id} 
                       className="p-4 rounded-lg border border-border hover:border-primary/50 cursor-pointer transition-colors"
@@ -127,7 +127,7 @@ export default function Community() {
                     <p className="text-muted-foreground">No groups available yet</p>
                   </div>
                 ) : (
-                  availableGroups.slice(0, 5).map((group: any, index: number) => (
+                  availableGroups.slice(0, 5).map((group, index: number) => (
                     <div 
                       key={group.id} 
                       className="p-4 rounded-lg border border-border hover:border-primary/50 cursor-pointer transition-colors"

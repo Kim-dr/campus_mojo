@@ -59,7 +59,7 @@ export function HabitTracker() {
   const { user } = useAuth();
   const today = new Date().toISOString().split('T')[0];
 
-  const { data: todayHabits } = useQuery({
+  const { data: todayHabits } = useQuery<HabitTracking | null>({
     queryKey: ["/api/habits", user?.id, today],
     enabled: !!user?.id,
   });
