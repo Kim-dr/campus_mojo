@@ -6,12 +6,14 @@ import { BottomNav } from "@/components/layout/bottom-nav";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, Plus, Crown, MessageCircle } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { Users, Plus, Crown, MessageCircle, UserPlus } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Community() {
   const { user, loading } = useAuth();
   const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!loading && !user) {
@@ -24,9 +26,22 @@ export default function Community() {
     enabled: !!user?.id,
   });
 
-  const { data: availableGroups = [] } = useQuery<Array<{id: string; name: string; description: string}>>({
+  const { data: availableGroups = [] } = useQuery<Array<{id: string; name: string; description: string; memberCount?: number}>>({
     queryKey: ["/api/groups", user?.university],
-    enabled: !!user?.university,
+    enabled: !!user?.university && user?.isPremium,
+  });
+
+  const joinGroupMutation = useMutation({
+    mutationFn: async (groupId: string) => {
+      return apiRequest(`/api/groups/${groupId}/join`, {
+        method: 'POST',
+        body: JSON.stringify({ userId: user?.id })
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/groups/user", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/groups", user?.university] });
+    }
   });
 
   if (loading || !user) {
@@ -67,7 +82,7 @@ export default function Community() {
             <Crown className="mx-auto mb-4 text-secondary" size={48} />
             <h2 className="text-2xl font-bold text-foreground mb-2">Unlock Community Access</h2>
             <p className="text-muted-foreground mb-6">
-              Join premium to create and participate in private study groups and wellness circles
+              Connect with fellow students from {user.university} in private study groups and wellness circles. Share experiences, support each other, and build lasting friendships.
             </p>
             <Button className="bg-secondary text-secondary-foreground hover:bg-secondary/90" data-testid="button-upgrade-premium">
               Upgrade to Premium - KES 250
@@ -138,8 +153,14 @@ export default function Community() {
                           <h3 className="font-medium text-foreground">{group.name}</h3>
                           <p className="text-sm text-muted-foreground">{group.description}</p>
                         </div>
-                        <Button size="sm" variant="outline" data-testid={`button-join-${index}`}>
-                          Join
+                        <Button 
+                          size="sm" 
+                          variant="outline" 
+                          onClick={() => joinGroupMutation.mutate(group.id)}
+                          disabled={joinGroupMutation.isPending}
+                          data-testid={`button-join-${index}`}
+                        >
+                          {joinGroupMutation.isPending ? 'Joining...' : 'Join'}
                         </Button>
                       </div>
                     </div>

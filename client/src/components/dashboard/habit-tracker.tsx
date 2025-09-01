@@ -95,12 +95,35 @@ function HabitItem({ icon, label, current, goal, unit, color, field, onUpdate }:
 
 export function HabitTracker() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const today = new Date().toISOString().split('T')[0];
 
   const { data: todayHabits } = useQuery<HabitTracking | null>({
     queryKey: ["/api/habits", user?.id, today],
     enabled: !!user?.id,
   });
+
+  const updateHabitMutation = useMutation({
+    mutationFn: async (updates: Partial<HabitTracking>) => {
+      const response = await fetch(`/api/habits/${user?.id}/${today}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates)
+      });
+      if (!response.ok) throw new Error('Failed to update habits');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/habits", user?.id, today] });
+      queryClient.invalidateQueries({ queryKey: ["/api/habits", user?.id, "stats"] });
+    }
+  });
+
+  const handleHabitUpdate = (field: string, value: number) => {
+    const updates: any = {};
+    updates[field] = value;
+    updateHabitMutation.mutate(updates);
+  };
 
   const habits = [
     {
@@ -110,6 +133,7 @@ export function HabitTracker() {
       goal: 8,
       unit: "h",
       color: "hsl(160 84% 39%)",
+      field: "sleepHours",
     },
     {
       icon: <Activity className="text-secondary" size={16} />,
@@ -118,6 +142,7 @@ export function HabitTracker() {
       goal: 30,
       unit: "min",
       color: "hsl(22 90% 52%)",
+      field: "exerciseMinutes",
     },
     {
       icon: <Droplets className="text-primary" size={16} />,
@@ -126,6 +151,7 @@ export function HabitTracker() {
       goal: 8,
       unit: "",
       color: "hsl(160 84% 39%)",
+      field: "waterGlasses",
     },
     {
       icon: <Brain className="text-accent" size={16} />,
@@ -134,6 +160,7 @@ export function HabitTracker() {
       goal: 20,
       unit: "min",
       color: "hsl(217 91% 60%)",
+      field: "meditationMinutes",
     },
   ];
 
@@ -145,16 +172,15 @@ export function HabitTracker() {
       
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {habits.map((habit, index) => (
-          <HabitItem key={habit.label} {...habit} />
+          <HabitItem key={habit.label} {...habit} onUpdate={handleHabitUpdate} />
         ))}
       </div>
       
-      <Button 
-        className="w-full mt-4" 
-        data-testid="button-update-habits"
-      >
-        Update Progress
-      </Button>
+      <div className="mt-4 p-3 rounded-lg bg-muted">
+        <p className="text-sm text-center text-muted-foreground">
+          {updateHabitMutation.isPending ? 'Saving...' : 'Use +/- buttons to track your daily habits'}
+        </p>
+      </div>
     </Card>
   );
 }
