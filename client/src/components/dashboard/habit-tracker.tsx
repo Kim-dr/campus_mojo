@@ -16,12 +16,24 @@ interface HabitItemProps {
   goal: number;
   unit: string;
   color: string;
+  field: string;
+  onUpdate: (field: string, value: number) => void;
 }
 
-function HabitItem({ icon, label, current, goal, unit, color }: HabitItemProps) {
+function HabitItem({ icon, label, current, goal, unit, color, field, onUpdate }: HabitItemProps) {
   const progress = Math.min((current / goal) * 100, 100);
   const circumference = 2 * Math.PI * 20;
   const strokeDashoffset = circumference - (progress / 100) * circumference;
+
+  const handleIncrement = () => {
+    onUpdate(field, current + 1);
+  };
+
+  const handleDecrement = () => {
+    if (current > 0) {
+      onUpdate(field, current - 1);
+    }
+  };
 
   return (
     <div className="text-center p-4 rounded-lg bg-muted">
@@ -52,9 +64,31 @@ function HabitItem({ icon, label, current, goal, unit, color }: HabitItemProps) 
         </div>
       </div>
       <p className="text-xs font-medium text-foreground">{label}</p>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground mb-2">
         {current}{unit} / {goal}{unit}
       </p>
+      <div className="flex items-center justify-center space-x-2">
+        <Button 
+          size="sm" 
+          variant="outline" 
+          className="h-6 w-6 p-0"
+          onClick={handleDecrement}
+          disabled={current === 0}
+          data-testid={`button-decrease-${field}`}
+        >
+          <Minus size={12} />
+        </Button>
+        <span className="text-sm font-medium min-w-[2rem] text-center" data-testid={`text-${field}-value`}>{current}</span>
+        <Button 
+          size="sm" 
+          variant="outline" 
+          className="h-6 w-6 p-0"
+          onClick={handleIncrement}
+          data-testid={`button-increase-${field}`}
+        >
+          <Plus size={12} />
+        </Button>
+      </div>
     </div>
   );
 }
