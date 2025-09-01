@@ -34,7 +34,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         preferences: { theme: "light", notifications: true },
       });
 
-      res.json({ user: { id: user.id, email: user.email, fullName: user.fullName } });
+      res.json({ 
+        user: { 
+          id: user.id, 
+          email: user.email, 
+          fullName: user.fullName,
+          university: user.university,
+          isPremium: user.isPremium || false
+        } 
+      });
     } catch (error) {
       res.status(400).json({ message: "Invalid user data" });
     }
@@ -42,15 +50,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/auth/login", async (req, res) => {
     try {
-      const { email } = req.body;
+      const { email, password } = req.body;
+      
+      if (!email) {
+        return res.status(401).json({ message: "Email is required" });
+      }
+      
       const user = await storage.getUserByEmail(email);
       
       if (!user) {
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
-      res.json({ user: { id: user.id, email: user.email, fullName: user.fullName } });
+      // For demo purposes, we'll accept any password for existing users
+      // In production, you would validate the hashed password here
+      res.json({ 
+        user: { 
+          id: user.id, 
+          email: user.email, 
+          fullName: user.fullName,
+          university: user.university,
+          isPremium: user.isPremium || false
+        } 
+      });
     } catch (error) {
+      console.error('Login error:', error);
       res.status(500).json({ message: "Login failed" });
     }
   });
@@ -62,8 +86,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
-      res.json(user);
+      // Return user data in consistent format
+      res.json({
+        id: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        university: user.university,
+        isPremium: user.isPremium || false,
+        username: user.username
+      });
     } catch (error) {
+      console.error('Get user error:', error);
       res.status(500).json({ message: "Failed to get user" });
     }
   });
