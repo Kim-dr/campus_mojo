@@ -33,6 +33,34 @@ export function LoginForm({ onSwitchToSignup }: LoginFormProps) {
     },
   });
 
+  const handleDemoLogin = async (email: string) => {
+    setIsLoading(true);
+    try {
+      const { error } = await signIn(email, "demo123");
+      
+      if (error) {
+        toast({
+          title: "Sign in failed",
+          description: error,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Welcome back!",
+          description: "You've been signed in successfully.",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error", 
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const onSubmit = async (data: LoginForm) => {
     setIsLoading(true);
     try {
@@ -66,7 +94,7 @@ export function LoginForm({ onSwitchToSignup }: LoginFormProps) {
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl font-bold text-center">Welcome back</CardTitle>
         <CardDescription className="text-center">
-          Sign in to your Campus Mojo account
+          Sign in to your Campus Mojo account or use demo accounts below
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -112,7 +140,41 @@ export function LoginForm({ onSwitchToSignup }: LoginFormProps) {
             {isLoading ? "Signing in..." : "Sign In"}
           </Button>
 
-          <div className="text-center">
+          <div className="relative my-4">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">
+                Or try demo accounts
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleDemoLogin("amina@example.com")}
+              disabled={isLoading}
+              className="text-xs"
+              data-testid="button-demo-amina"
+            >
+              Demo: Amina (Premium User)
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleDemoLogin("test@example.com")}
+              disabled={isLoading}
+              className="text-xs"
+              data-testid="button-demo-test"
+            >
+              Demo: Regular User
+            </Button>
+          </div>
+
+          <div className="text-center mt-4">
             <Button
               type="button"
               variant="link"
