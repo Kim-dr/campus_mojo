@@ -1,0 +1,580 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Mojo - Health & Wellbeing for Students</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: {
+                        lg: "var(--radius)",
+                        md: "calc(var(--radius) - 2px)",
+                        sm: "calc(var(--radius) - 4px)",
+                    },
+                    colors: {
+                        background: "var(--background)",
+                        foreground: "var(--foreground)",
+                        card: {
+                            DEFAULT: "var(--card)",
+                            foreground: "var(--card-foreground)",
+                        },
+                        popover: {
+                            DEFAULT: "var(--popover)",
+                            foreground: "var(--popover-foreground)",
+                        },
+                        primary: {
+                            DEFAULT: "var(--primary)",
+                            foreground: "var(--primary-foreground)",
+                        },
+                        secondary: {
+                            DEFAULT: "var(--secondary)",
+                            foreground: "var(--secondary-foreground)",
+                        },
+                        muted: {
+                            DEFAULT: "var(--muted)",
+                            foreground: "var(--muted-foreground)",
+                        },
+                        accent: {
+                            DEFAULT: "var(--accent)",
+                            foreground: "var(--accent-foreground)",
+                        },
+                        destructive: {
+                            DEFAULT: "var(--destructive)",
+                            foreground: "var(--destructive-foreground)",
+                        },
+                        border: "var(--border)",
+                        input: "var(--input)",
+                        ring: "var(--ring)",
+                    },
+                    fontFamily: {
+                        sans: ["var(--font-sans)"],
+                    }
+                },
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --background: hsl(0 0% 100%);
+            --foreground: hsl(222 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222 84% 4.9%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(222 84% 4.9%);
+            --primary: hsl(160 84% 39%);
+            --primary-foreground: hsl(0 0% 100%);
+            --secondary: hsl(22 90% 52%);
+            --secondary-foreground: hsl(0 0% 100%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215 16% 47%);
+            --accent: hsl(217 91% 60%);
+            --accent-foreground: hsl(0 0% 100%);
+            --destructive: hsl(0 84% 60%);
+            --destructive-foreground: hsl(0 0% 100%);
+            --border: hsl(214 32% 91%);
+            --input: hsl(214 32% 91%);
+            --ring: hsl(160 84% 39%);
+            --radius: 8px;
+            --font-sans: 'Inter', system-ui, sans-serif;
+        }
+        
+        * {
+            font-family: var(--font-sans);
+        }
+        
+        .gradient-primary {
+            background: linear-gradient(135deg, hsl(160 84% 39%) 0%, hsl(160 70% 45%) 100%);
+        }
+        
+        .gradient-secondary {
+            background: linear-gradient(135deg, hsl(22 90% 52%) 0%, hsl(22 80% 58%) 100%);
+        }
+        
+        .chat-bubble-user {
+            background: hsl(160 84% 39%);
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+        
+        .chat-bubble-ai {
+            background: hsl(210 40% 96%);
+            color: hsl(222 84% 4.9%);
+            border-radius: 18px 18px 18px 4px;
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-fill {
+            transition: stroke-dashoffset 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground min-h-screen">
+    <!-- @COMPONENT: AppShell [Main application container] -->
+    <div class="min-h-screen bg-background">
+        <!-- @COMPONENT: Header [Top navigation and user auth] -->
+        <header class="bg-card border-b border-border sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
+                            <i class="fas fa-heart text-primary-foreground text-lg"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-foreground">Campus Mojo</h1>
+                            <p class="text-xs text-muted-foreground">Health & Wellbeing</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <button class="relative p-2 text-muted-foreground hover:text-foreground transition-colors" data-event="click:showNotifications">
+                            <i class="fas fa-bell text-lg"></i>
+                            <span class="absolute -top-1 -right-1 w-3 h-3 bg-destructive rounded-full"></span>
+                        </button>
+                        
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                <span class="text-primary-foreground text-sm font-medium" data-bind="user.initials">AM</span>
+                            </div>
+                            <div class="hidden sm:block">
+                                <p class="text-sm font-medium" data-bind="user.name">Amina Mwangi</p>
+                                <p class="text-xs text-muted-foreground" data-bind="user.university">University of Nairobi</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <!-- @END_COMPONENT: Header -->
+
+        <!-- @COMPONENT: MainContent [Dashboard layout] -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Left Column: AI Chat & Quick Stats -->
+                <div class="lg:col-span-2 space-y-6">
+                    
+                    <!-- @COMPONENT: WelcomeCard [Daily greeting and mood check] -->
+                    <div class="bg-card rounded-lg border border-border p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="text-2xl font-bold text-foreground">Good morning, Amina! 🌅</h2>
+                                <p class="text-muted-foreground">How are you feeling today?</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm text-muted-foreground">Friday, March 15</p>
+                                <p class="text-xs text-muted-foreground">Day 23 of tracking</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: WelcomeCard -->
+
+                    <!-- @COMPONENT: AIMoodChat [AI chatbot interface] -->
+                    <div class="bg-card rounded-lg border border-border p-6">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-10 h-10 bg-accent rounded-full flex items-center justify-center">
+                                <i class="fas fa-robot text-accent-foreground"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-foreground">Mojo AI Assistant</h3>
+                                <p class="text-sm text-muted-foreground">Your wellbeing companion</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4 mb-4 max-h-64 overflow-y-auto">
+                            <div class="flex justify-start">
+                                <div class="chat-bubble-ai px-4 py-2 max-w-xs">
+                                    <p class="text-sm">Hey Amina! I noticed you've been consistent with your sleep tracking. How did you sleep last night?</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-end">
+                                <div class="chat-bubble-user px-4 py-2 max-w-xs">
+                                    <p class="text-sm">Not great, I was up late studying for my economics exam</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-start">
+                                <div class="chat-bubble-ai px-4 py-2 max-w-xs">
+                                    <p class="text-sm">I understand exam stress can affect sleep. Would you like some quick tips for better rest tonight, or shall we focus on managing study stress?</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-2">
+                            <input type="text" placeholder="Type your message..." 
+                                   class="flex-1 px-4 py-2 border border-input rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+                            <button class="px-4 py-2 bg-accent text-accent-foreground rounded-lg hover:opacity-90 transition-opacity" data-event="click:sendMessage">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- @FUNCTIONALITY: AI should analyze text sentiment and provide non-diagnostic, supportive responses -->
+                    </div>
+                    <!-- @END_COMPONENT: AIMoodChat -->
+
+                    <!-- @COMPONENT: HabitTracker [Daily habit tracking] -->
+                    <div class="bg-card rounded-lg border border-border p-6">
+                        <h3 class="text-lg font-semibold text-foreground mb-4">Today's Habits</h3>
+                        
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <div class="text-center p-4 rounded-lg bg-muted">
+                                <div class="w-12 h-12 mx-auto mb-2 relative">
+                                    <svg class="w-12 h-12 progress-ring">
+                                        <circle cx="24" cy="24" r="20" stroke="hsl(214 32% 91%)" stroke-width="4" fill="none"/>
+                                        <circle cx="24" cy="24" r="20" stroke="hsl(160 84% 39%)" stroke-width="4" fill="none" 
+                                                stroke-dasharray="125.6" stroke-dashoffset="31.4" class="progress-ring-fill"/>
+                                    </svg>
+                                    <i class="fas fa-bed absolute inset-0 flex items-center justify-center text-primary"></i>
+                                </div>
+                                <p class="text-xs font-medium text-foreground">Sleep</p>
+                                <p class="text-xs text-muted-foreground">6.5h / 8h</p>
+                            </div>
+                            
+                            <div class="text-center p-4 rounded-lg bg-muted">
+                                <div class="w-12 h-12 mx-auto mb-2 relative">
+                                    <svg class="w-12 h-12 progress-ring">
+                                        <circle cx="24" cy="24" r="20" stroke="hsl(214 32% 91%)" stroke-width="4" fill="none"/>
+                                        <circle cx="24" cy="24" r="20" stroke="hsl(22 90% 52%)" stroke-width="4" fill="none" 
+                                                stroke-dasharray="125.6" stroke-dashoffset="62.8" class="progress-ring-fill"/>
+                                    </svg>
+                                    <i class="fas fa-running absolute inset-0 flex items-center justify-center text-secondary"></i>
+                                </div>
+                                <p class="text-xs font-medium text-foreground">Exercise</p>
+                                <p class="text-xs text-muted-foreground">20min / 30min</p>
+                            </div>
+                            
+                            <div class="text-center p-4 rounded-lg bg-muted">
+                                <div class="w-12 h-12 mx-auto mb-2 relative">
+                                    <svg class="w-12 h-12 progress-ring">
+                                        <circle cx="24" cy="24" r="20" stroke="hsl(214 32% 91%)" stroke-width="4" fill="none"/>
+                                        <circle cx="24" cy="24" r="20" stroke="hsl(160 84% 39%)" stroke-width="4" fill="none" 
+                                                stroke-dasharray="125.6" stroke-dashoffset="0" class="progress-ring-fill"/>
+                                    </svg>
+                                    <i class="fas fa-tint absolute inset-0 flex items-center justify-center text-primary"></i>
+                                </div>
+                                <p class="text-xs font-medium text-foreground">Water</p>
+                                <p class="text-xs text-muted-foreground">8 / 8 glasses</p>
+                            </div>
+                            
+                            <div class="text-center p-4 rounded-lg bg-muted">
+                                <div class="w-12 h-12 mx-auto mb-2 relative">
+                                    <svg class="w-12 h-12 progress-ring">
+                                        <circle cx="24" cy="24" r="20" stroke="hsl(214 32% 91%)" stroke-width="4" fill="none"/>
+                                        <circle cx="24" cy="24" r="20" stroke="hsl(217 91% 60%)" stroke-width="4" fill="none" 
+                                                stroke-dasharray="125.6" stroke-dashoffset="94.2" class="progress-ring-fill"/>
+                                    </svg>
+                                    <i class="fas fa-brain absolute inset-0 flex items-center justify-center text-accent"></i>
+                                </div>
+                                <p class="text-xs font-medium text-foreground">Meditation</p>
+                                <p class="text-xs text-muted-foreground">5min / 20min</p>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full mt-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity" data-event="click:updateHabits">
+                            Update Progress
+                        </button>
+                    </div>
+                    <!-- @END_COMPONENT: HabitTracker -->
+
+                    <!-- @COMPONENT: FinancialTracker [Budget and spending overview] -->
+                    <div class="bg-card rounded-lg border border-border p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-foreground">Financial Wellness</h3>
+                            <button class="text-sm text-primary hover:text-primary/80" data-event="click:addExpense">+ Add Expense</button>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                            <div class="p-4 rounded-lg bg-muted">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm text-muted-foreground">Monthly Budget</p>
+                                        <p class="text-2xl font-bold text-foreground" data-bind="budget.total">KES 15,000</p>
+                                    </div>
+                                    <i class="fas fa-wallet text-2xl text-primary"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 rounded-lg bg-muted">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm text-muted-foreground">Spent This Month</p>
+                                        <p class="text-2xl font-bold text-foreground" data-bind="budget.spent">KES 8,750</p>
+                                    </div>
+                                    <i class="fas fa-credit-card text-2xl text-secondary"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-muted-foreground">Food & Dining</span>
+                                <span class="font-medium text-foreground">KES 4,200</span>
+                            </div>
+                            <div class="w-full bg-muted rounded-full h-2">
+                                <div class="bg-secondary h-2 rounded-full" style="width: 56%"></div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-muted-foreground">Transport</span>
+                                <span class="font-medium text-foreground">KES 2,100</span>
+                            </div>
+                            <div class="w-full bg-muted rounded-full h-2">
+                                <div class="bg-accent h-2 rounded-full" style="width: 28%"></div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-muted-foreground">Academic Materials</span>
+                                <span class="font-medium text-foreground">KES 1,850</span>
+                            </div>
+                            <div class="w-full bg-muted rounded-full h-2">
+                                <div class="bg-primary h-2 rounded-full" style="width: 25%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: FinancialTracker -->
+                </div>
+
+                <!-- Right Column: Community & Quick Actions -->
+                <div class="space-y-6">
+                    
+                    <!-- @COMPONENT: MoodQuickCheck [Quick mood rating] -->
+                    <div class="bg-card rounded-lg border border-border p-6">
+                        <h3 class="text-lg font-semibold text-foreground mb-4">Quick Mood Check</h3>
+                        
+                        <div class="flex justify-between items-center mb-4">
+                            <!-- @MAP: moodOptions.map(mood => ( -->
+                            <button class="w-10 h-10 text-2xl hover:scale-110 transition-transform" data-event="click:selectMood" data-value="1">😢</button>
+                            <button class="w-10 h-10 text-2xl hover:scale-110 transition-transform" data-event="click:selectMood" data-value="2">😕</button>
+                            <button class="w-10 h-10 text-2xl hover:scale-110 transition-transform" data-event="click:selectMood" data-value="3">😐</button>
+                            <button class="w-10 h-10 text-2xl hover:scale-110 transition-transform bg-primary/20 rounded-full" data-event="click:selectMood" data-value="4">😊</button>
+                            <button class="w-10 h-10 text-2xl hover:scale-110 transition-transform" data-event="click:selectMood" data-value="5">😄</button>
+                            <!-- @END_MAP )) -->
+                        </div>
+                        
+                        <div class="text-center">
+                            <p class="text-sm text-muted-foreground mb-2">Current: Good 😊</p>
+                            <p class="text-xs text-muted-foreground">7-day average: 3.8/5</p>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: MoodQuickCheck -->
+
+                    <!-- @COMPONENT: CommunityGroups [Premium community feature] -->
+                    <div class="bg-card rounded-lg border border-border p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-foreground">Community Groups</h3>
+                            <span class="px-2 py-1 bg-secondary text-secondary-foreground text-xs rounded-full font-medium">Premium</span>
+                        </div>
+                        
+                        <div class="space-y-3 mb-4">
+                            <div class="flex items-center space-x-3 p-3 rounded-lg bg-muted hover:bg-muted/80 cursor-pointer transition-colors" data-event="click:openGroup">
+                                <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                                    <i class="fas fa-users text-primary-foreground text-sm"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-foreground text-sm">UoN Wellness Circle</p>
+                                    <p class="text-xs text-muted-foreground">12 active members • 3 new messages</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center space-x-3 p-3 rounded-lg bg-muted hover:bg-muted/80 cursor-pointer transition-colors" data-event="click:openGroup">
+                                <div class="w-10 h-10 bg-accent rounded-full flex items-center justify-center">
+                                    <i class="fas fa-graduation-cap text-accent-foreground text-sm"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-foreground text-sm">Study Buddies</p>
+                                    <p class="text-xs text-muted-foreground">8 active members • 1 new message</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full py-2 bg-secondary text-secondary-foreground rounded-lg hover:opacity-90 transition-opacity" data-event="click:createGroup">
+                            <i class="fas fa-plus mr-2"></i>Create New Group
+                        </button>
+                        
+                        <div class="mt-3 p-3 rounded-lg bg-muted/50 border border-border">
+                            <p class="text-xs text-muted-foreground text-center">
+                                <i class="fas fa-lock mr-1"></i>
+                                Secure, private groups for your campus community
+                            </p>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: CommunityGroups -->
+
+                    <!-- @COMPONENT: WeeklyProgress [Progress summary] -->
+                    <div class="bg-card rounded-lg border border-border p-6">
+                        <h3 class="text-lg font-semibold text-foreground mb-4">This Week's Progress</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-trophy text-yellow-500"></i>
+                                    <span class="text-sm text-foreground">Sleep Goal</span>
+                                </div>
+                                <span class="text-sm font-medium text-primary">5/7 days</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-fire text-orange-500"></i>
+                                    <span class="text-sm text-foreground">Exercise Streak</span>
+                                </div>
+                                <span class="text-sm font-medium text-secondary">3 days</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-star text-blue-500"></i>
+                                    <span class="text-sm text-foreground">Mood Check-ins</span>
+                                </div>
+                                <span class="text-sm font-medium text-accent">7/7 days</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 rounded-lg gradient-primary text-primary-foreground">
+                            <p class="text-sm font-medium">🎉 Great job this week!</p>
+                            <p class="text-xs opacity-90">You're building healthy habits consistently.</p>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: WeeklyProgress -->
+
+                    <!-- @COMPONENT: QuickActions [Emergency and support actions] -->
+                    <div class="bg-card rounded-lg border border-border p-6">
+                        <h3 class="text-lg font-semibold text-foreground mb-4">Need Support?</h3>
+                        
+                        <div class="space-y-3">
+                            <button class="w-full p-3 text-left rounded-lg bg-destructive/10 border border-destructive/20 hover:bg-destructive/20 transition-colors" data-event="click:emergencySupport">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-phone text-destructive"></i>
+                                    <div>
+                                        <p class="font-medium text-destructive">Crisis Support</p>
+                                        <p class="text-xs text-destructive/80">24/7 helpline available</p>
+                                    </div>
+                                </div>
+                            </button>
+                            
+                            <button class="w-full p-3 text-left rounded-lg bg-accent/10 border border-accent/20 hover:bg-accent/20 transition-colors" data-event="click:campusResources">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-map-marker-alt text-accent"></i>
+                                    <div>
+                                        <p class="font-medium text-accent">Campus Resources</p>
+                                        <p class="text-xs text-accent/80">Counseling & health services</p>
+                                    </div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: QuickActions -->
+                </div>
+            </div>
+        </main>
+        <!-- @END_COMPONENT: MainContent -->
+
+        <!-- @COMPONENT: BottomNavigation [Mobile navigation] -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-card border-t border-border lg:hidden">
+            <div class="flex items-center justify-around py-2">
+                <button class="flex flex-col items-center space-y-1 p-2 text-primary" data-event="click:navigateHome">
+                    <i class="fas fa-home text-lg"></i>
+                    <span class="text-xs font-medium">Home</span>
+                </button>
+                
+                <button class="flex flex-col items-center space-y-1 p-2 text-muted-foreground hover:text-foreground transition-colors" data-event="click:navigateHabits">
+                    <i class="fas fa-chart-line text-lg"></i>
+                    <span class="text-xs">Habits</span>
+                </button>
+                
+                <button class="flex flex-col items-center space-y-1 p-2 text-muted-foreground hover:text-foreground transition-colors" data-event="click:navigateChat">
+                    <i class="fas fa-comments text-lg"></i>
+                    <span class="text-xs">Chat</span>
+                </button>
+                
+                <button class="flex flex-col items-center space-y-1 p-2 text-muted-foreground hover:text-foreground transition-colors" data-event="click:navigateCommunity">
+                    <i class="fas fa-users text-lg"></i>
+                    <span class="text-xs">Community</span>
+                </button>
+                
+                <button class="flex flex-col items-center space-y-1 p-2 text-muted-foreground hover:text-foreground transition-colors" data-event="click:navigateProfile">
+                    <i class="fas fa-user text-lg"></i>
+                    <span class="text-xs">Profile</span>
+                </button>
+            </div>
+        </nav>
+        <!-- @END_COMPONENT: BottomNavigation -->
+    </div>
+    <!-- @END_COMPONENT: AppShell -->
+
+    <script>
+        // Demo interaction handlers - replace with actual React state management
+        (function() {
+            // Mood selection handler
+            document.querySelectorAll('[data-event*="selectMood"]').forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove previous selection
+                    document.querySelectorAll('[data-event*="selectMood"]').forEach(b => {
+                        b.classList.remove('bg-primary/20', 'rounded-full');
+                    });
+                    // Add selection to clicked button
+                    this.classList.add('bg-primary/20', 'rounded-full');
+                    
+                    // TODO: Send mood data to backend and trigger AI response
+                });
+            });
+
+            // Habit update handler
+            document.querySelector('[data-event*="updateHabits"]')?.addEventListener('click', function() {
+                // TODO: Open habit update modal/form
+                alert('Habit tracking update - implement with form modal');
+            });
+
+            // Navigation handlers
+            document.querySelectorAll('[data-event*="navigate"]').forEach(button => {
+                button.addEventListener('click', function() {
+                    // TODO: Implement React Router navigation
+                    console.log('Navigate to:', this.dataset.event.split(':')[1]);
+                });
+            });
+
+            // Chat message handler
+            document.querySelector('[data-event*="sendMessage"]')?.addEventListener('click', function() {
+                const input = document.querySelector('input[placeholder*="Type your message"]');
+                if (input && input.value.trim()) {
+                    // TODO: Send message to AI backend and update chat
+                    console.log('Send message:', input.value);
+                    input.value = '';
+                }
+            });
+
+            // Group and community handlers
+            document.querySelectorAll('[data-event*="Group"], [data-event*="Community"]').forEach(button => {
+                button.addEventListener('click', function() {
+                    // TODO: Implement premium feature check and navigation
+                    console.log('Community action:', this.dataset.event);
+                });
+            });
+
+            // Support actions
+            document.querySelector('[data-event*="emergencySupport"]')?.addEventListener('click', function() {
+                // TODO: Open emergency support modal with crisis helpline numbers
+                alert('Emergency Support - implement crisis helpline integration');
+            });
+
+            document.querySelector('[data-event*="campusResources"]')?.addEventListener('click', function() {
+                // TODO: Open campus resources directory
+                alert('Campus Resources - implement resource directory');
+            });
+        })();
+
+        // TODO: Implement real-time data updates from Supabase
+        // TODO: Add payment integration with IntaSend for premium features
+        // TODO: Implement row-level security (RLS) for user data protection
+        // TODO: Add proper error handling and loading states
+        // TODO: Implement offline mode for core features
+    </script>
+</body>
+</html>

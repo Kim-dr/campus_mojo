@@ -6,7 +6,7 @@ Campus Mojo addresses the unique mental, physical, financial, and social health 
 
 ## 🌐 Live Demo
 
-**🚀 [Visit Campus Mojo Live App](https://your-app-name.replit.app)**
+**🚀 [Visit Campus Mojo Live App] (https://campus-mojo-kagasikimberly.replit.app/auth)
 
 ### Demo Accounts
 - **Premium User**: Use "Demo: Amina (Premium User)" button or login with `amina@example.com`
