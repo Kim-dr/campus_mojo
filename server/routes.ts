@@ -13,6 +13,7 @@ import {
   insertAiConversationSchema,
 } from "@shared/schema";
 import { z } from "zod";
+import IntaSend from "intasend-node";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
@@ -317,6 +318,152 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(conversation);
     } catch (error) {
       res.status(400).json({ message: "Failed to create AI conversation" });
+    }
+  });
+
+  // Payment routes using IntaSend for premium upgrades
+  const intaSend = new IntaSend(
+    process.env.INTASEND_SECRET_KEY || 'test_token',
+    process.env.INTASEND_PUBLISHABLE_KEY || 'test_key',
+    process.env.NODE_ENV !== 'production'
+  );
+
+  app.post("/api/payment/initiate", async (req, res) => {
+    try {
+      const { userId, phoneNumber } = req.body;
+      
+      if (!phoneNumber || !userId) {
+        return res.status(400).json({ message: "Phone number and user ID are required" });
+      }
+
+      // Format phone number for Kenya (ensure it starts with 254)
+      const formattedPhone = phoneNumber.startsWith('254') ? phoneNumber : `254${phoneNumber.substring(1)}`;
+      
+      const paymentData = {
+        phone_number: formattedPhone,
+        amount: 250, // KES 250 for premium access
+        currency: "KES",
+        reference: `PREMIUM_${userId}_${Date.now()}`,
+        comment: "Campus Mojo Premium Upgrade",
+        redirect_url: `${process.env.FRONTEND_URL || 'http://localhost:5000'}/community?payment=success`
+      };
+
+      const collection = intaSend.collection();
+      const response = await collection.checkout(paymentData);
+      
+      // Store payment reference for verification
+      await storage.createPaymentRecord({
+        userId,
+        reference: paymentData.reference,
+        amount: 250,
+        status: 'pending',
+        phoneNumber: formattedPhone
+      });
+
+      res.json({
+        success: true,
+        checkout_url: response.url,
+        reference: paymentData.reference,
+        message: "Payment initiated. Please complete on your phone."
+      });
+    } catch (error) {
+      console.error('Payment initiation error:', error);
+      res.status(500).json({ message: "Failed to initiate payment" });
+    }
+  });
+
+  app.post("/api/payment/mpesa-stk", async (req, res) => {
+    try {
+      const { userId, phoneNumber } = req.body;
+      
+      if (!phoneNumber || !userId) {
+        return res.status(400).json({ message: "Phone number and user ID are required" });
+      }
+
+      // Format phone number for Kenya
+      const formattedPhone = phoneNumber.startsWith('254') ? phoneNumber : `254${phoneNumber.substring(1)}`;
+      
+      const paymentData = {
+        phone_number: formattedPhone,
+        amount: 250,
+        currency: "KES",
+        reference: `PREMIUM_${userId}_${Date.now()}`,
+        comment: "Campus Mojo Premium Access"
+      };
+
+      const collection = intaSend.collection();
+      const response = await collection.create({
+        ...paymentData,
+        method: 'MPESA_STK_PUSH',
+        name: 'Campus Mojo User',
+        api_ref: paymentData.reference
+      });
+      
+      // Store payment reference
+      await storage.createPaymentRecord({
+        userId,
+        reference: paymentData.reference,
+        amount: 250,
+        status: 'pending',
+        phoneNumber: formattedPhone
+      });
+
+      res.json({
+        success: true,
+        reference: paymentData.reference,
+        message: "STK push sent to your phone. Please enter your MPesa PIN to complete payment.",
+        ...response
+      });
+    } catch (error) {
+      console.error('MPesa STK error:', error);
+      res.status(500).json({ message: "Failed to send STK push" });
+    }
+  });
+
+  app.get("/api/payment/status/:reference", async (req, res) => {
+    try {
+      const reference = req.params.reference;
+      const collection = intaSend.collection();
+      const response = await collection.status({ invoice_id: reference });
+      
+      // Update payment status in our database
+      if (response.invoice && response.invoice.state === 'COMPLETE') {
+        await storage.updatePaymentStatus(reference, 'completed');
+        
+        // Upgrade user to premium
+        const userId = reference.split('_')[1];
+        await storage.upgradeUserToPremium(userId);
+      } else if (response.invoice && response.invoice.state === 'FAILED') {
+        await storage.updatePaymentStatus(reference, 'failed');
+      }
+
+      res.json(response);
+    } catch (error) {
+      console.error('Payment status error:', error);
+      res.status(500).json({ message: "Failed to check payment status" });
+    }
+  });
+
+  // Webhook to handle payment notifications from IntaSend
+  app.post("/api/payment/webhook", async (req, res) => {
+    try {
+      const payload = req.body;
+      
+      if (payload.invoice && payload.invoice.state === 'COMPLETE') {
+        const reference = payload.invoice.invoice_id;
+        await storage.updatePaymentStatus(reference, 'completed');
+        
+        // Extract user ID from reference and upgrade to premium
+        const userId = reference.split('_')[1];
+        if (userId) {
+          await storage.upgradeUserToPremium(userId);
+        }
+      }
+
+      res.json({ status: 'received' });
+    } catch (error) {
+      console.error('Webhook error:', error);
+      res.status(500).json({ message: "Webhook processing failed" });
     }
   });
 

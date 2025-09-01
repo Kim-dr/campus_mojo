@@ -18,7 +18,9 @@ import {
   type GroupMessage,
   type InsertGroupMessage,
   type AiConversation,
-  type InsertAiConversation
+  type InsertAiConversation,
+  type PaymentRecord,
+  type InsertPaymentRecord
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -65,6 +67,11 @@ export interface IStorage {
   // AI conversations
   getAiConversations(userId: string, limit?: number): Promise<AiConversation[]>;
   createAiConversation(conversation: InsertAiConversation): Promise<AiConversation>;
+
+  // Payment processing
+  createPaymentRecord(payment: InsertPaymentRecord): Promise<PaymentRecord>;
+  updatePaymentStatus(reference: string, status: string): Promise<PaymentRecord | undefined>;
+  upgradeUserToPremium(userId: string): Promise<User>;
 }
 
 export class MemStorage implements IStorage {
@@ -78,6 +85,7 @@ export class MemStorage implements IStorage {
   private groupMembers: Map<string, GroupMember>;
   private groupMessages: Map<string, GroupMessage>;
   private aiConversations: Map<string, AiConversation>;
+  private paymentRecords: Map<string, PaymentRecord>;
 
   constructor() {
     this.users = new Map();
@@ -90,6 +98,7 @@ export class MemStorage implements IStorage {
     this.groupMembers = new Map();
     this.groupMessages = new Map();
     this.aiConversations = new Map();
+    this.paymentRecords = new Map();
     
     // Add demo user
     this.initializeDemoData();
@@ -404,6 +413,43 @@ export class MemStorage implements IStorage {
     };
     this.aiConversations.set(id, conversation);
     return conversation;
+  }
+
+  async createPaymentRecord(insertPayment: InsertPaymentRecord): Promise<PaymentRecord> {
+    const id = randomUUID();
+    const payment: PaymentRecord = {
+      ...insertPayment,
+      id,
+      status: insertPayment.status || 'pending',
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.paymentRecords.set(id, payment);
+    return payment;
+  }
+
+  async updatePaymentStatus(reference: string, status: string): Promise<PaymentRecord | undefined> {
+    const payment = Array.from(this.paymentRecords.values())
+      .find(p => p.reference === reference);
+    
+    if (payment) {
+      payment.status = status;
+      payment.updatedAt = new Date();
+      this.paymentRecords.set(payment.id, payment);
+      return payment;
+    }
+    return undefined;
+  }
+
+  async upgradeUserToPremium(userId: string): Promise<User> {
+    const user = this.users.get(userId);
+    if (!user) {
+      throw new Error('User not found');
+    }
+    
+    user.isPremium = true;
+    this.users.set(userId, user);
+    return user;
   }
 }
 
